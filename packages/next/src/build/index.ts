@@ -219,6 +219,7 @@ import {
   writeRouteTypesManifest,
   writeValidatorFile,
 } from '../server/lib/router-utils/route-types-utils'
+import { writeCacheLifeTypes } from '../server/lib/router-utils/cache-life-type-utils'
 import { Lockfile } from './lockfile'
 import {
   buildPrefetchSegmentDataRoute,
@@ -1391,6 +1392,11 @@ export default async function build(
         .traceAsyncFn(async () => {
           const routeTypesFilePath = path.join(distDir, 'types', 'routes.d.ts')
           const validatorFilePath = path.join(distDir, 'types', 'validator.ts')
+          const cacheLifeFilePath = path.join(
+            distDir,
+            'types',
+            'cache-life.d.ts'
+          )
           await mkdir(path.dirname(routeTypesFilePath), { recursive: true })
 
           const routeTypesManifest = await createRouteTypesManifest({
@@ -1416,6 +1422,7 @@ export default async function build(
             validatorFilePath,
             Boolean(config.experimental.strictRouteTypes)
           )
+          writeCacheLifeTypes(config.cacheLife, cacheLifeFilePath)
         })
 
       // Turbopack already handles conflicting app and page routes.
@@ -2082,6 +2089,7 @@ export default async function build(
                 config.experimental.partialFallbacks === true,
               cacheLifeProfiles: config.cacheLife,
               buildId,
+              deploymentId: config.deploymentId,
               clientAssetToken:
                 config.experimental.immutableAssetToken || config.deploymentId,
               sriEnabled,
@@ -2311,6 +2319,7 @@ export default async function build(
                               config.experimental.partialFallbacks === true,
                             cacheLifeProfiles: config.cacheLife,
                             buildId,
+                            deploymentId: config.deploymentId,
                             clientAssetToken:
                               config.experimental.immutableAssetToken ||
                               config.deploymentId,
